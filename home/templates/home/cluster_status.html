@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <title>État du Cluster</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap 5 -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+</head>
+
+<body class="bg-light">
+
+<nav class="navbar navbar-dark bg-dark">
+    <div class="container-fluid">
+        <span class="navbar-brand mb-0 h1">
+            🖧 Supervision Cluster
+        </span>
+    </div>
+</nav>
+
+<div class="container-fluid p-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="fw-bold mb-0">État du Cluster</h1>
+        <span id="last-update" class="badge bg-secondary"></span>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Stack</div>
+                    <div class="fw-bold fs-5" id="stack">-</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">DC actif</div>
+                    <div class="fw-bold fs-5" id="dc">-</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Nœuds en ligne</div>
+                    <div class="fw-bold fs-5 text-success" id="nodes">-</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">État global</div>
+                    <span id="global-status" class="badge bg-success fs-6">
+                        OK
+                    </span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- RESOURCES -->
+    <div class="card shadow-sm">
+        <div class="card-header fw-bold">
+            Services & Ressources
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Ressource</th>
+                        <th>Nœud</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+                <tbody id="resources">
+                    <tr>
+                        <td colspan="3" class="text-center text-muted py-4">
+                            Chargement...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- RAW -->
+    <div class="mt-4">
+        <details>
+            <summary class="fw-bold">Sortie brute crm status</summary>
+            <pre class="bg-dark text-light p-3 rounded mt-2" id="raw"></pre>
+        </details>
+    </div>
+
+</div>
+
+<script>
+async function loadCluster() {
+    try {
+        const response = await fetch("/cluster/api/");
+        const data = await response.json();
+
+        if (!data.success) {
+            document.getElementById("global-status").className =
+                "badge bg-danger fs-6";
+            return;
+        }
+
+        const c = data.cluster;
+
+        document.getElementById("stack").textContent = c.summary.stack || "-";
+        document.getElementById("dc").textContent = c.summary.dc || "-";
+        document.getElementById("nodes").textContent = c.nodes.join(", ");
+
+        const tbody = document.getElementById("resources");
+        tbody.innerHTML = "";
+
+        let globalOk = true;
+
+        c.resources.forEach(res => {
+            if (res.status !== "OK") globalOk = false;
+
+            const badgeClass =
+                res.status === "OK" ? "bg-success" : "bg-danger";
+
+            tbody.insertAdjacentHTML("beforeend", `
+                <tr>
+                    <td class="fw-semibold">${res.name}</td>
+                    <td>${res.node || "-"}</td>
+                    <td>
+                        <span class="badge ${badgeClass}">
+                            ${res.status}
+                        </span>
+                    </td>
+                </tr>
+            `);
+        });
+
+        document.getElementById("global-status").className =
+            "badge " + (globalOk ? "bg-success" : "bg-danger") + " fs-6";
+
+        document.getElementById("raw").textContent = data.raw_output;
+        document.getElementById("last-update").textContent =
+            "Dernière mise à jour : " + new Date().toLocaleTimeString();
+
+    } catch (err) {
+        console.error(err);
+    }
+}
+
+loadCluster();
+setInterval(loadCluster, 5000);
+</script>
+
+</body>
+</html>
+

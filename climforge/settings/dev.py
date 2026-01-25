@@ -93,10 +93,10 @@ CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_BACKEND = 'django-db'
 
 # Pour les tâches périodiques
-INSTALLED_APPS += [
-    'django_celery_beat',
-    'django_celery_results',
-]
+#INSTALLED_APPS += [
+#    'django_celery_beat',
+#    'django_celery_results',
+#]
 
 # Timezone pour les tâches
 CELERY_TIMEZONE = 'Africa/Ouagadougou'

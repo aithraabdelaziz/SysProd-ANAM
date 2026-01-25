@@ -1,0 +1,152 @@
+{% extends "wagtailadmin/base.html" %}
+
+{% block content %}
+<div class="container-fluid p-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="fw-bold">🖧 État du Cluster</h1>
+        <span id="last-update" class="badge text-bg-secondary"></span>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted">Stack</div>
+                    <div class="fw-bold fs-5" id="stack">-</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted">DC actif</div>
+                    <div class="fw-bold fs-5" id="dc">-</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted">Nœuds en ligne</div>
+                    <div class="fw-bold fs-5 text-success" id="nodes">-</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted">État</div>
+                    <span id="global-status" class="badge text-bg-success fs-6">
+                        OK
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESOURCES -->
+    <div class="card shadow-sm">
+        <div class="card-header fw-bold">
+            Services & Ressources
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Ressource</th>
+                        <th>Nœud</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+                <tbody id="resources">
+                    <tr>
+                        <td colspan="3" class="text-center text-muted p-4">
+                            Chargement...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- RAW -->
+    <div class="mt-4">
+        <details>
+            <summary class="fw-bold">Sortie brute (debug)</summary>
+            <pre class="bg-dark text-light p-3 rounded mt-2" id="raw"></pre>
+        </details>
+    </div>
+</div>
+
+
+<script>
+async function loadCluster() {
+    try {
+        const r = await fetch("/cluster/api/");
+        const data = await r.json();
+
+        if (!data.success) {
+            document.getElementById("global-status").className =
+                "badge text-bg-danger fs-6";
+            return;
+        }
+
+        const c = data.cluster;
+
+        // Summary
+        document.getElementById("stack").innerText = c.summary.stack || "-";
+        document.getElementById("dc").innerText = c.summary.dc || "-";
+        document.getElementById("nodes").innerText = c.nodes.join(", ");
+
+        // Resources
+        const tbody = document.getElementById("resources");
+        tbody.innerHTML = "";
+
+        let globalOk = true;
+
+        c.resources.forEach(r => {
+            if (r.status !== "OK") globalOk = false;
+
+            const badge =
+                r.status === "OK"
+                    ? "text-bg-success"
+                    : "text-bg-danger";
+
+            tbody.innerHTML += `
+                <tr>
+                    <td class="fw-semibold">${r.name}</td>
+                    <td>${r.node || "-"}</td>
+                    <td>
+                        <span class="badge ${badge}">
+                            ${r.status}
+                        </span>
+                    </td>
+                </tr>
+            `;
+        });
+
+        document.getElementById("global-status").className =
+            "badge " + (globalOk ? "text-bg-success" : "text-bg-danger") + " fs-6";
+
+        document.getElementById("raw").innerText = data.raw_output;
+
+        document.getElementById("last-update").innerText =
+            "Dernière mise à jour : " + new Date().toLocaleTimeString();
+
+    } catch (e) {
+        console.error(e);
+    }
+}
+
+// refresh auto
+loadCluster();
+setInterval(loadCluster, 5000);
+</script>
+{% endblock %}
+

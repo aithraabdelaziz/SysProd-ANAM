@@ -62,6 +62,7 @@ INSTALLED_APPS = [
     'dal',
     'dal_select2',
     'auditlog',
+    'django_celery_beat',
 
 
     ### installed app
@@ -186,7 +187,7 @@ DATABASES = {
         'ENGINE': 'django.contrib.gis.db.backends.postgis',
         'NAME': 'climforge',
         'USER': 'user',
-        'PASSWORD': 'xB9#qT7!vLz@W2pM',
+        'PASSWORD': 'sysprod2025',
         'HOST': '127.0.0.1',
         'PORT': '5432',
     }

@@ -22,6 +22,8 @@ from django.utils.html import format_html, strip_tags
 
 from .utils import embed_images_as_cid
 from django.conf import settings
+
+
 @xframe_options_exempt
 def bulletin_pdf_view(request, pk):
     try:
@@ -102,12 +104,12 @@ def send_bulletins_via_mail(bulletin, user):
             results.append({'client': dist.clients.name+' : '+', '.join(mails), 'status': '✔️ Envoyé'})
         except Exception as e:
             BulletinTransmissionLog.objects.create(
-                bulletin=dist.bulletin,
-                client=dist.client,
-                clients=dist.clients,
-                emails=main_mail+','+', '.join(mails),
-                sent_by=user,
-                status=f"Échec : {str(e)}"
+                   bulletin=dist.bulletin,
+                   client=dist.client,
+                   clients=dist.clients,
+                   emails=main_mail+','+', '.join(mails),
+                   sent_by=user,
+                   status=f"Échec : {str(e)}"
             )
             results.append({'client': dist.client.name, 'status': f'❌ Échec : {str(e)}'})
     return results

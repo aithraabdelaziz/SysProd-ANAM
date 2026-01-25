@@ -1,8 +1,19 @@
 from .base import *
 
 DEBUG = False
-ALLOWED_HOSTS = ['*']
+#ALLOWED_HOSTS = ['*']
 SECRET_KEY = '+o&0%yx@2!4ym0*a0!$6j=jf-w528b=q%&wo%*@#g9)c!x3y#p'
+SECURE_SSL_REDIRECT = False
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
+#SECRET_KEY = config('DJANGO_SECRET_KEY')
+
+ALLOWED_HOSTS = ['192.168.1.246', '192.168.1.247', 'localhost', '127.0.0.1']
+STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+
+# Base URL Wagtail (important pour les liens absolus)
+WAGTAILADMIN_BASE_URL = "192.168.1.246"
+
 try:
     from .local import *
 except ImportError:
@@ -71,4 +82,3 @@ LOGGING = {
         },
     }
 }
-
