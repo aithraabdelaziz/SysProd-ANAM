@@ -1,0 +1,1620 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guide d'Utilisation du Système de Production Météorologique</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    
+    <!-- Highlight.js pour les blocs de code -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css">
+    
+    <style>
+        :root {
+            --primary-color: #0d6efd;
+            --secondary-color: #6c757d;
+            --success-color: #198754;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --info-color: #0dcaf0;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --border-radius: 0.375rem;
+            --box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            --transition: all 0.3s ease;
+        }
+        
+        /* Scrollspy */
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 100px;
+        }
+        
+        /* Sidebar Navigation */
+        #sidebar {
+            position: sticky;
+            top: 20px;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+        }
+        
+        /* Main Content */
+        .main-content {
+            min-height: calc(100vh - 200px);
+        }
+        
+        /* Section Styling */
+        .section-title {
+            border-bottom: 3px solid var(--primary-color);
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 0;
+            width: 100px;
+            height: 3px;
+            background: var(--warning-color);
+        }
+        
+        /* Card Styling */
+        .feature-card {
+            transition: var(--transition);
+            border: none;
+            box-shadow: var(--box-shadow);
+            height: 100%;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+        }
+        
+        .feature-icon {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+        
+        /* Image Styling */
+        .guide-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            border: 1px solid #dee2e6;
+            transition: var(--transition);
+        }
+        
+        .guide-image:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+        }
+        
+        .image-caption {
+            font-size: 0.875rem;
+            color: var(--secondary-color);
+            text-align: center;
+            margin-top: 0.5rem;
+            font-style: italic;
+        }
+        
+        /* Table Styling */
+        .guide-table {
+            width: 100%;
+            margin-bottom: 1rem;
+            border-collapse: collapse;
+        }
+        
+        .guide-table th,
+        .guide-table td {
+            padding: 0.75rem;
+            border: 1px solid #dee2e6;
+        }
+        
+        .guide-table th {
+            background-color: var(--light-color);
+            font-weight: 600;
+        }
+        
+        /* List Styling */
+        .custom-list li {
+            margin-bottom: 0.5rem;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+        
+        .custom-list li::before {
+            content: "•";
+            color: var(--primary-color);
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+        
+        /* TOC Navigation */
+        .toc-nav {
+            position: sticky;
+            top: 20px;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+        }
+        
+        .toc-link {
+            display: block;
+            padding: 0.25rem 0;
+            color: var(--dark-color);
+            text-decoration: none;
+            border-left: 3px solid transparent;
+            transition: var(--transition);
+        }
+        
+        .toc-link:hover,
+        .toc-link.active {
+            color: var(--primary-color);
+            border-left-color: var(--primary-color);
+            background-color: rgba(13, 110, 253, 0.05);
+        }
+        
+        /* Search Box */
+        .search-container {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+        
+        .search-highlight {
+            background-color: #fff3cd;
+            padding: 2px;
+            border-radius: 2px;
+        }
+        
+        /* Collapse Sections */
+        .collapse-section {
+            margin-bottom: 1.5rem;
+            border: 1px solid #dee2e6;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+        }
+        
+        .collapse-header {
+            background-color: var(--light-color);
+            padding: 1rem 1.25rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+        
+        .collapse-header:hover {
+            background-color: #e9ecef;
+        }
+        
+        .collapse-header .toggle-icon {
+            transition: var(--transition);
+        }
+        
+        .collapse-header.collapsed .toggle-icon {
+            transform: rotate(-90deg);
+        }
+        
+        .collapse-content {
+            padding: 1.25rem;
+            background-color: white;
+        }
+        
+        /* Print Styles */
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            
+            .toc-nav {
+                display: none !important;
+            }
+            
+            .collapse-section {
+                border: none !important;
+            }
+            
+            .collapse-header {
+                background-color: white !important;
+                color: black !important;
+            }
+            
+            .collapse-content {
+                display: block !important;
+            }
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            #sidebar {
+                position: static;
+                max-height: none;
+                margin-bottom: 2rem;
+            }
+            
+            .toc-nav {
+                position: static;
+                max-height: none;
+            }
+        }
+        
+        /* Dark mode support */
+        @media (prefers-color-scheme: dark) {
+            [data-bs-theme="dark"] {
+                --primary-color: #0d6efd;
+                --secondary-color: #6c757d;
+                --light-color: #212529;
+                --dark-color: #f8f9fa;
+            }
+            
+            body {
+                background-color: #121212;
+                color: #e0e0e0;
+            }
+            
+            .feature-card,
+            .collapse-section {
+                background-color: #1e1e1e;
+                border-color: #333;
+            }
+            
+            .guide-table th,
+            .guide-table td {
+                border-color: #333;
+            }
+            
+            .guide-table th {
+                background-color: #2d2d2d;
+            }
+            
+            .guide-image {
+                border-color: #333;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top shadow-sm">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="#">
+                <i class="fas fa-cloud-sun me-2 fa-lg"></i>
+                <div>
+                    <div class="fw-bold">Guide d'Utilisation du Système de Production Météorologique</div><br>
+                    <small class="opacity-75">Sysprod</small><a href="/media/help/user_guide.pdf" download class="btn btn-primary">Télécharger le guide PDF</a>
+                </div>
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <!-- Search Box -->
+                <div class="search-container ms-lg-3">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0">
+                            <i class="fas fa-search text-muted"></i>
+                        </span>
+                        <input type="text" id="searchInput" class="form-control border-start-0" 
+                               placeholder="Rechercher dans le guide...">
+                        <button class="btn btn-outline-secondary" type="button" id="clearSearch">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div id="searchResults" class="position-absolute w-100 bg-white shadow rounded mt-1 d-none"
+                         style="z-index: 1000; max-height: 300px; overflow-y: auto;"></div>
+                </div>
+                
+                <ul class="navbar-nav ms-lg-auto">
+                    <li class="nav-item">
+                        <button class="btn btn-outline-light btn-sm me-2" onclick="window.print()">
+                            <i class="fas fa-print me-1"></i> Imprimer
+                        </button>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-cog"></i>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#" onclick="toggleDarkMode()">
+                                <i class="fas fa-moon me-2"></i> Mode sombre
+                            </a></li>
+                            <li><a class="dropdown-item" href="#" onclick="increaseFontSize()">
+                                <i class="fas fa-text-height me-2"></i> Agrandir le texte
+                            </a></li>
+                            <li><a class="dropdown-item" href="#" onclick="decreaseFontSize()">
+                                <i class="fas fa-text-width me-2"></i> Réduire le texte
+                            </a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#">
+                                <i class="fas fa-download me-2"></i> Télécharger PDF
+                            </a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container-fluid mt-5 pt-4">
+        <div class="row">
+            <!-- Table of Contents -->
+            <div class="col-lg-3 col-xl-2 d-none d-lg-block" id="sidebar">
+                <div class="toc-nav bg-light rounded shadow-sm p-3">
+                    <h6 class="text-uppercase text-muted mb-3">
+                        <i class="fas fa-list me-2"></i>Table des matières
+                    </h6>
+                    <nav id="toc" class="nav flex-column">
+                        <a class="toc-link ps-2" href="#introduction">Introduction</a>
+                        <a class="toc-link ps-2" href="#interface-admin">1. Interface Administrateur</a>
+                        <a class="toc-link ps-3" href="#gestion-comptes">1.1 Gestion des comptes</a>
+                        <a class="toc-link ps-3" href="#configuration-generale">1.2 Configuration générale</a>
+                        <a class="toc-link ps-3" href="#entites-meteo">1.3 Entités météorologiques</a>
+                        <a class="toc-link ps-3" href="#templates-cartographie">1.4 Templates & Cartographie</a>
+                        <a class="toc-link ps-3" href="#templates-bulletins">1.5 Templates de bulletins</a>
+                        <a class="toc-link ps-3" href="#canaux-diffusion">1.6 Canaux de diffusion</a>
+                        
+                        <a class="toc-link ps-2" href="#interface-utilisateur">2. Interface Utilisateur</a>
+                        <a class="toc-link ps-3" href="#modifier-observations">2.1 Modifier des observations</a>
+                        <a class="toc-link ps-3" href="#modifier-previsions">2.2 Modifier des prévisions</a>
+                        <a class="toc-link ps-3" href="#bulletins">2.3 Bulletins</a>
+                        <a class="toc-link ps-3" href="#vigilance">2.4 Vigilance météorologique</a>
+                        <a class="toc-link ps-3" href="#generation-cartes">2.5 Génération de cartes</a>
+                        
+                        <a class="toc-link ps-2" href="#affichage-public">3. Affichage public</a>
+                        <a class="toc-link ps-3" href="#tableau-bord">3.1 Tableau de bord</a>
+                        <a class="toc-link ps-3" href="#mediatheque">3.2 Médiathèque</a>
+                        <a class="toc-link ps-3" href="#mise-en-page">3.3 Mise en page</a>
+                        <a class="toc-link ps-3" href="#planning">3.4 Planning</a>
+                        <a class="toc-link ps-3" href="#players">3.5 Players</a>
+                        <a class="toc-link ps-3" href="#fonctions-utiles">3.6 Fonctions utiles</a>
+                    </nav>
+                    
+                    <div class="mt-4 pt-3 border-top">
+                        <h6 class="text-uppercase text-muted mb-2">Statistiques</h6>
+                        <div class="d-flex justify-content-between small">
+                            <span>Pages: 3</span>
+                            <span>Sections: 20</span>
+                            <span>Images: 85</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-lg-9 col-xl-10 main-content">
+                <div class="row">
+                    <div class="col-12">
+                        <!-- Breadcrumb -->
+                        <nav aria-label="breadcrumb" class="mb-4 no-print">
+                            <ol class="breadcrumb bg-light p-3 rounded">
+                                <li class="breadcrumb-item"><a href="#"><i class="fas fa-home"></i></a></li>
+                                <li class="breadcrumb-item active">Guide d'Utilisation</li>
+                            </ol>
+                        </nav>
+
+                        <!-- Introduction -->
+                        <section id="introduction" class="mb-5">
+                            <h1 class="section-title">Guide d'Utilisation du Système de Production Météorologique</h1>
+                            
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Ce guide présente le fonctionnement du système de production et de diffusion météorologique.
+                            </div>
+                            
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <div class="card feature-card">
+                                        <div class="card-body">
+                                            <div class="feature-icon">
+                                                <i class="fas fa-user-shield"></i>
+                                            </div>
+                                            <h5 class="card-title">Administrateurs</h5>
+                                            <p class="card-text">Chargés de la configuration initiale du système : définition des utilisateurs, des zones géographiques, des paramètres météorologiques, des échéances, des modèles de cartes et de bulletins, ainsi que des canaux de diffusion.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card feature-card">
+                                        <div class="card-body">
+                                            <div class="feature-icon">
+                                                <i class="fas fa-users-cog"></i>
+                                            </div>
+                                            <h5 class="card-title">Utilisateurs opérationnels</h5>
+                                            <p class="card-text">Prévisionnistes et agents techniques qui assurent la saisie, la validation, l'édition et la génération des données météorologiques (observations, prévisions, bulletins, cartes).</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="card border-primary">
+                                <div class="card-header bg-primary text-white">
+                                    <i class="fas fa-star me-2"></i>Caractéristiques du système
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-4 text-center mb-3">
+                                            <i class="fas fa-random fa-2x text-primary mb-2"></i>
+                                            <h6>Souplesse</h6>
+                                            <p class="small">Adaptation aux besoins spécifiques</p>
+                                        </div>
+                                        <div class="col-md-4 text-center mb-3">
+                                            <i class="fas fa-puzzle-piece fa-2x text-primary mb-2"></i>
+                                            <h6>Modularité</h6>
+                                            <p class="small">Composants réutilisables</p>
+                                        </div>
+                                        <div class="col-md-4 text-center mb-3">
+                                            <i class="fas fa-robot fa-2x text-primary mb-2"></i>
+                                            <h6>Automatisation</h6>
+                                            <p class="small">Processus automatisés avec intervention manuelle possible</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Interface Administrateur -->
+                        <section id="interface-admin" class="mb-5">
+                            <h2 class="section-title">1. Interface Administrateur</h2>
+                            <p>Ce module est réservé aux profils disposant des droits d'administration. Il permet de configurer les entités du système, gérer les utilisateurs, et structurer les produits de production météorologique.</p>
+                            
+                            <!-- 1.1 Gestion des comptes -->
+                            <div id="gestion-comptes" class="collapse-section">
+                                <div class="collapse-header" data-bs-toggle="collapse" data-bs-target="#collapse-1-1">
+                                    <span>1.1 Gestion des comptes</span>
+                                    <i class="fas fa-chevron-down toggle-icon"></i>
+                                </div>
+                                <div class="collapse-content collapse show" id="collapse-1-1">
+                                    <p>Wagtail offre une gestion complète des utilisateurs et des permissions grâce à l'intégration native avec le système d'authentification de Django.</p>
+                                    
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <div class="text-center mb-3">
+                                                <img src="/media/help/image1.png" alt="Interface gestion utilisateurs" class="guide-image img-fluid">
+                                                <div class="image-caption">Menu Administration > Utilisateurs</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="text-center mb-3">
+                                                <img src="/media/help/image2.png" alt="Interface groupes" class="guide-image img-fluid">
+                                                <div class="image-caption">Menu Groupes pour les permissions</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="alert alert-secondary">
+                                        <h6><i class="fas fa-lightbulb me-2"></i>Bonnes pratiques</h6>
+                                        <ul class="custom-list mb-0">
+                                            <li>Créer des groupes par rôle fonctionnel</li>
+                                            <li>Attribuer des permissions granulaires</li>
+                                            <li>Auditer régulièrement les accès</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 1.2 Configuration générale -->
+                            <div id="configuration-generale" class="collapse-section">
+                                <div class="collapse-header" data-bs-toggle="collapse" data-bs-target="#collapse-1-2">
+                                    <span>1.2 Configuration des paramètres généraux du système</span>
+                                    <i class="fas fa-chevron-down toggle-icon"></i>
+                                </div>
+                                <div class="collapse-content collapse show" id="collapse-1-2">
+                                    <p>Cette section permet de définir les informations générales et l'identité visuelle du système.</p>
+                                    
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <div class="card">
+                                                <div class="card-body">
+                                                    <h6><i class="fas fa-cog me-2"></i>Paramètres configurables</h6>
+                                                    <ul class="custom-list">
+                                                        <li>Nom du système</li>
+                                                        <li>Logos (bulletins et interface)</li>
+                                                        <li>Liens institutionnels</li>
+                                                        <li>Mentions légales</li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="text-center">
+                                                <img src="/media/help/image3.png" alt="Paramètres du site" class="guide-image img-fluid">
+                                                <div class="image-caption">Paramètres > Paramètres du site</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="text-center mb-3">
+                                                <img src="/media/help/image4.png" alt="Configuration bulletins" class="guide-image img-fluid">
+                                                <div class="image-caption">Section Bulletins - En-tête et pied de page</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="text-center mb-3">
+                                                <img src="/media/help/image5.png" alt="Configuration cartographie" class="guide-image img-fluid">
+                                                <div class="image-caption">Section Cartographie - Shapefile par défaut</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 1.3 Entités météorologiques -->
+                            <div id="entites-meteo" class="collapse-section">
+                                <div class="collapse-header" data-bs-toggle="collapse" data-bs-target="#collapse-1-3">
+                                    <span>1.3 Configuration des entités météorologiques</span>
+                                    <i class="fas fa-chevron-down toggle-icon"></i>
+                                </div>
+                                <div class="collapse-content collapse show" id="collapse-1-3">
+                                    <!-- Création zones de prévision -->
+                                    <div class="mb-4">
+                                        <h5>Création d'une zone de prévision</h5>
+                                        <p>Les zones peuvent appartenir à différentes catégories :</p>
+                                        <div class="row">
+                                            <div class="col-md-3">
+                                                <div class="card text-center h-100">
+                                                    <div class="card-body">
+                                                        <i class="fas fa-draw-polygon fa-2x text-primary mb-2"></i>
+                                                        <h6>Polygone</h6>
+                                                        <p class="small">Zone délimitée manuellement</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="card text-center h-100">
+                                                    <div class="card-body">
+                                                        <i class="fas fa-city fa-2x text-primary mb-2"></i>
+                                                        <h6>Commune</h6>
+                                                        <p class="small">Zone communale</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="card text-center h-100">
+                                                    <div class="card-body">
+                                                        <i class="fas fa-map fa-2x text-primary mb-2"></i>
+                                                        <h6>Région</h6>
+                                                        <p class="small">Zone régionale</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="card text-center h-100">
+                                                    <div class="card-body">
+                                                        <i class="fas fa-building fa-2x text-primary mb-2"></i>
+                                                        <h6>Ville</h6>
+                                                        <p class="small">Zone urbaine</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Ajouter une zone -->
+                                    <div class="mb-4">
+                                        <h5>Ajouter une zone de prévision</h5>
+                                        <div class="row">
+                                            <div class="col-md-8">
+                                                <ol class="custom-list">
+                                                    <li>Accédez au menu <strong>Configurations > Zones de prévision</strong></li>
+                                                    <li>Cliquez sur le bouton <strong>Ajouter</strong></li>
+                                                    <li>Vous pouvez :
+                                                        <ul class="mt-2">
+                                                            <li>Tracer un <strong>polygone</strong> directement sur la carte</li>
+                                                            <li>Définir un <strong>point</strong> unique</li>
+                                                            <li><strong>Charger un shapefile</strong> compressé au format .zip</li>
+                                                        </ul>
+                                                    </li>
+                                                </ol>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <img src="/media/help/image6.png" alt="Ajout zone prévision" class="guide-image img-fluid">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Fusion de zones -->
+                                    <div class="mb-4">
+                                        <h5>Fusion de zones</h5>
+                                        <div class="row">
+                                            <div class="col-md-4">
+                                                <img src="/media/help/image7.png" alt="Fusion zones" class="guide-image img-fluid">
+                                            </div>
+                                            <div class="col-md-8">
+                                                <p>Une fonctionnalité est également disponible pour <strong>fusionner plusieurs zones</strong> entre elles. Cela permet, par exemple, de créer une seule zone regroupant plusieurs provinces dans le cadre d'un projet.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Variables météorologiques -->
+                                    <div class="mb-4">
+                                        <h5>Ajouter des variables météorologiques</h5>
+                                        <div class="row">
+                                            <div class="col-md-4">
+                                                <div class="text-center mb-3">
+                                                    <img src="/media/help/image14.png" alt="Variables météo" class="guide-image img-fluid">
+                                                </div>
+                                                <div class="text-center mb-3">
+                                                    <img src="/media/help/image15.png" alt="Configuration variable" class="guide-image img-fluid">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-8">
+                                                <table class="guide-table">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Champ</th>
+                                                            <th>Description</th>
+                                                            <th>Exemple</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr>
+                                                            <td><strong>Nom</strong></td>
+                                                            <td>Nom lisible de la variable</td>
+                                                            <td>Température maximale</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><strong>ShortName</strong></td>
+                                                            <td>Identifiant court et unique</td>
+                                                            <td>tmax</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><strong>Unité</strong></td>
+                                                            <td>Unité de mesure</td>
+                                                            <td>°C, mm, m/s</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><strong>Classe</strong></td>
+                                                            <td>Type de donnée</td>
+                                                            <td>valeurs, classe, texte</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                                
+                                                <div class="alert alert-warning mt-3">
+                                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                                    <strong>NB :</strong> une variable non activée ne peut pas être utilisée dans les différents modules du système.
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Échéances -->
+                                    <div class="mb-4">
+                                        <h5>Définir des échéances</h5>
+                                        <div class="row">
+                                            <div class="col-md-4">
+                                                <div class="text-center mb-3">
+                                                    <img src="/media/help/image16.png" alt="Configuration échéances" class="guide-image img-fluid">
+                                                </div>
+                                                <div class="text-center mb-3">
+                                                    <img src="/media/help/image17.png" alt="Interface échéances" class="guide-image img-fluid">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-8">
+                                                <table class="guide-table">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Échéance</th>
+                                                            <th>Début</th>
+                                                            <th>Fin</th>
+                                                            <th>Description</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr>
+                                                            <td>06h00</td>
+                                                            <td>6</td>
+                                                            <td>6</td>
+                                                            <td>Heure fixe</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>Prochaines 24h (depuis 12h)</td>
+                                                            <td>12</td>
+                                                            <td>36</td>
+                                                            <td>24 heures à partir de 12h00</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>24h passées (depuis 9h)</td>
+                                                            <td>9</td>
+                                                            <td>-15</td>
+                                                            <td>24 heures passées à partir de 9h00</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                                
+                                                <div class="alert alert-info mt-3">
+                                                    <i class="fas fa-info-circle me-2"></i>
+                                                    Les valeurs <strong>négatives</strong> de fin indiquent une échéance relative au <strong>passé</strong> par rapport à 00h00 du jour courant.
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Stations météorologiques -->
+                                    <div>
+                                        <h5>Ajouter des stations météorologiques</h5>
+                                        <div class="row">
+                                            <div class="col-md-4">
+                                                <div class="text-center mb-3">
+                                                    <img src="/media/help/image18.png" alt="Interface stations" class="guide-image img-fluid">
+                                                </div>
+                                                <div class="text-center mb-3">
+                                                    <img src="/media/help/image19.png" alt="Ajout station" class="guide-image img-fluid">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-8">
+                                                <div class="card">
+                                                    <div class="card-header bg-light">
+                                                        <i class="fas fa-database me-2"></i>Informations requises
+                                                    </div>
+                                                    <div class="card-body">
+                                                        <ul class="custom-list">
+                                                            <li><strong>Nom</strong> : nom complet de la station</li>
+                                                            <li><strong>Code WIGOS</strong> : identifiant unique officiel</li>
+                                                            <li><strong>Coordonnées géographiques</strong> : latitude et longitude en degrés décimaux</li>
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                                
+                                                <div class="mt-3">
+                                                    <h6>Utilisation des stations :</h6>
+                                                    <ul class="custom-list">
+                                                        <li>Collecter les données d'observation météo</li>
+                                                        <li>Localiser spatialement les mesures</li>
+                                                        <li>Assurer la traçabilité des données</li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 1.4 Templates & Cartographie -->
+                            <div id="templates-cartographie" class="collapse-section">
+                                <div class="collapse-header" data-bs-toggle="collapse" data-bs-target="#collapse-1-4">
+                                    <span>1.4 Templates & Cartographie</span>
+                                    <i class="fas fa-chevron-down toggle-icon"></i>
+                                </div>
+                                <div class="collapse-content collapse show" id="collapse-1-4">
+                                    <!-- Template cartes temps sensible -->
+                                    <div class="mb-4">
+                                        <h5>Template de cartes de temps sensible</h5>
+                                        <p>Cartes symboliques destinées à représenter les phénomènes météorologiques qui ont un impact direct sur la vie humaine.</p>
+                                        
+                                        <div class="row mb-3">
+                                            <div class="col-md-6">
+                                                <div class="text-center">
+                                                    <img src="/media/help/image20.png" alt="Carte temps sensible" class="guide-image img-fluid">
+                                                    <div class="image-caption">Exemple de carte de temps sensible</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="text-center">
+                                                    <img src="/media/help/image21.png" alt="Configuration générale" class="guide-image img-fluid">
+                                                    <div class="image-caption">Configuration générale</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="row">
+                                            <div class="col-md-4">
+                                                <div class="text-center mb-3">
+                                                    <img src="/media/help/image22.png" alt="Style carte" class="guide-image img-fluid">
+                                                    <div class="image-caption">Style de la carte</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="text-center mb-3">
+                                                    <img src="/media/help/image23.png" alt="Légendes" class="guide-image img-fluid">
+                                                    <div class="image-caption">Configuration des légendes</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="text-center mb-3">
+                                                    <img src="/media/help/image26.png" alt="Paramètres carte" class="guide-image img-fluid">
+                                                    <div class="image-caption">Paramètres à afficher</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Template cartes modèles numériques -->
+                                    <div class="mb-4">
+                                        <h5>Template de cartes issues de modèles numériques</h5>
+                                        <p>Cartes représentant les résultats des modèles numériques de prévision météorologique (MNT).</p>
+                                        
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="text-center mb-3">
+                                                    <img src="/media/help/image27.png" alt="Configuration styles" class="guide-image img-fluid">
+                                                    <div class="image-caption">Configuration des styles</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="text-center mb-3">
+                                                    <img src="/media/help/image28.png" alt="Représentation données" class="guide-image img-fluid">
+                                                    <div class="image-caption">Représentation des données</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 1.5 Templates de bulletins -->
+                            <div id="templates-bulletins" class="collapse-section">
+                                <div class="collapse-header" data-bs-toggle="collapse" data-bs-target="#collapse-1-5">
+                                    <span>1.5 Templates de bulletins</span>
+                                    <i class="fas fa-chevron-down toggle-icon"></i>
+                                </div>
+                                <div class="collapse-content collapse show" id="collapse-1-5">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="text-center mb-3">
+                                                <img src="/media/help/image35.png" alt="Configuration bulletin" class="guide-image img-fluid">
+                                                <div class="image-caption">Informations générales</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="text-center mb-3">
+                                                <img src="/media/help/image36.png" alt="Permissions bulletin" class="guide-image img-fluid">
+                                                <div class="image-caption">Section Permissions</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Blocs de contenu -->
+                                    <h6 class="mt-4">Blocs de contenu disponibles :</h6>
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <div class="card h-100">
+                                                <div class="card-body">
+                                                    <h6><i class="fas fa-heading me-2"></i>Titre et Texte</h6>
+                                                    <p class="small">Titre fixe avec texte lié aux données</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="card h-100">
+                                                <div class="card-body">
+                                                    <h6><i class="fas fa-table me-2"></i>Tableau</h6>
+                                                    <p class="small">Tableaux d'observation ou de prévision</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="card h-100">
+                                                <div class="card-body">
+                                                    <h6><i class="fas fa-map me-2"></i>Carte</h6>
+                                                    <p class="small">Cartes météorologiques intégrées</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 1.6 Canaux de diffusion -->
+                            <div id="canaux-diffusion" class="collapse-section">
+                                <div class="collapse-header" data-bs-toggle="collapse" data-bs-target="#collapse-1-6">
+                                    <span>1.6 Configuration des canaux de diffusion</span>
+                                    <i class="fas fa-chevron-down toggle-icon"></i>
+                                </div>
+                                <div class="collapse-content collapse show" id="collapse-1-6">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="text-center mb-3">
+                                                <img src="/media/help/image49.png" alt="Configuration clients" class="guide-image img-fluid">
+                                                <div class="image-caption">Définition d'un client</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="text-center mb-3">
+                                                <img src="/media/help/image50.png" alt="Association bulletin-client" class="guide-image img-fluid">
+                                                <div class="image-caption">Association bulletin-client</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="alert alert-success">
+                                        <i class="fas fa-check-circle me-2"></i>
+                                        Une fois configuré, le système <strong>diffuse automatiquement les bulletins</strong> aux clients selon les modalités définies.
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Interface Utilisateur -->
+                        <section id="interface-utilisateur" class="mb-5">
+                            <h2 class="section-title">2. Interface Utilisateur</h2>
+                            <p>Cette interface permet aux prévisionnistes et opérateurs de renseigner, modifier et diffuser les produits météorologiques.</p>
+                            
+                            <!-- 2.1 Modifier des observations -->
+                            <div id="modifier-observations" class="collapse-section">
+                                <div class="collapse-header" data-bs-toggle="collapse" data-bs-target="#collapse-2-1">
+                                    <span>2.1 Modifier des observations</span>
+                                    <i class="fas fa-chevron-down toggle-icon"></i>
+                                </div>
+                                <div class="collapse-content collapse show" id="collapse-2-1">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="text-center mb-3">
+                                                <img src="/media/help/image51.png" alt="Interface modifications" class="guide-image img-fluid">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="text-center mb-3">
+                                                <img src="/media/help/image52.png" alt="Formulaire édition" class="guide-image img-fluid">
+                                            </div>
+                                            <div class="text-center mb-3">
+                                                <img src="/media/help/image53.png" alt="Sélection données" class="guide-image img-fluid">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="alert alert-warning">
+                                        <i class="fas fa-exclamation-triangle me-2"></i>
+                                        <strong>NB :</strong> Les droits d'accès à cette fonctionnalité dépendent des permissions de l'utilisateur connecté.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 2.2 Modifier des prévisions -->
+                            <div id="modifier-previsions" class="collapse-section">
+                                <div class="collapse-header" data-bs-toggle="collapse" data-bs-target="#collapse-2-2">
+                                    <span>2.2 Modifier des prévisions</span>
+                                    <i class="fas fa-chevron-down toggle-icon"></i>
+                                </div>
+                                <div class="collapse-content collapse show" id="collapse-2-2">
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <div class="text-center mb-3">
+                                                <img src="/media/help/image54.png" alt="Interface prévisions" class="guide-image img-fluid">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="text-center mb-3">
+                                                <img src="/media/help/image55.png" alt="Édition prévisions" class="guide-image img-fluid">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="text-center mb-3">
+                                                <img src="/media/help/image56.png" alt="Validation prévisions" class="guide-image img-fluid">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 2.3 Bulletins -->
+                            <div id="bulletins" class="collapse-section">
+                                <div class="collapse-header" data-bs-toggle="collapse" data-bs-target="#collapse-2-3">
+                                    <span>2.3 Bulletins</span>
+                                    <i class="fas fa-chevron-down toggle-icon"></i>
+                                </div>
+                                <div class="collapse-content collapse show" id="collapse-2-3">
+                                    <!-- Éditer un bulletin -->
+                                    <div class="mb-4">
+                                        <h5>Éditer un bulletin</h5>
+                                        <div class="row">
+                                            <div class="col-md-4">
+                                                <div class="text-center mb-3">
+                                                    <img src="/media/help/image57.png" alt="Génération bulletins" class="guide-image img-fluid">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="text-center mb-3">
+                                                    <img src="/media/help/image58.png" alt="Interface édition" class="guide-image img-fluid">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="text-center mb-3">
+                                                    <img src="/media/help/image59.png" alt="Formulaire édition" class="guide-image img-fluid">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="alert alert-info">
+                                            <i class="fas fa-info-circle me-2"></i>
+                                            <strong>Remarque :</strong> Seuls les bulletins dont vous avez la permission sont affichés.
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Générer un bulletin -->
+                                    <div class="mb-4">
+                                        <h5>Générer un bulletin</h5>
+                                        <div class="text-center">
+                                            <img src="/media/help/image60.png" alt="Génération PDF" class="guide-image img-fluid">
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Diffuser un bulletin -->
+                                    <div>
+                                        <h5>Diffuser un bulletin</h5>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="text-center mb-3">
+                                                    <img src="/media/help/image61.png" alt="Interface diffusion" class="guide-image img-fluid">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="text-center mb-3">
+                                                    <img src="/media/help/image62.png" alt="Configuration diffusion" class="guide-image img-fluid">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 2.4 Vigilance météorologique -->
+                            <div id="vigilance" class="collapse-section">
+                                <div class="collapse-header" data-bs-toggle="collapse" data-bs-target="#collapse-2-4">
+                                    <span>2.4 Vigilance météorologique</span>
+                                    <i class="fas fa-chevron-down toggle-icon"></i>
+                                </div>
+                                <div class="collapse-content collapse show" id="collapse-2-4">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="text-center mb-3">
+                                                <img src="/media/help/image66.png" alt="Interface vigilance" class="guide-image img-fluid">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="text-center mb-3">
+                                                <img src="/media/help/image67.png" alt="Paramétrage vigilance" class="guide-image img-fluid">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Niveaux de vigilance -->
+                                    <div class="mb-4">
+                                        <h6>Niveaux de vigilance :</h6>
+                                        <div class="row">
+                                            <div class="col-md-3">
+                                                <div class="alert alert-success text-center">
+                                                    <i class="fas fa-circle fa-lg mb-2"></i>
+                                                    <div><strong>Vert</strong></div>
+                                                    <small>Pas de phénomène dangereux</small>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="alert alert-warning text-center">
+                                                    <i class="fas fa-circle fa-lg mb-2"></i>
+                                                    <div><strong>Jaune</strong></div>
+                                                    <small>Vigilance modérée</small>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="alert alert-danger text-center">
+                                                    <i class="fas fa-circle fa-lg mb-2"></i>
+                                                    <div><strong>Orange</strong></div>
+                                                    <small>Vigilance élevée</small>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="alert alert-dark text-center">
+                                                    <i class="fas fa-circle fa-lg mb-2"></i>
+                                                    <div><strong>Rouge</strong></div>
+                                                    <small>Vigilance extrême</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 2.5 Génération de cartes -->
+                            <div id="generation-cartes" class="collapse-section">
+                                <div class="collapse-header" data-bs-toggle="collapse" data-bs-target="#collapse-2-5">
+                                    <span>2.5 Génération de cartes</span>
+                                    <i class="fas fa-chevron-down toggle-icon"></i>
+                                </div>
+                                <div class="collapse-content collapse show" id="collapse-2-5">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="text-center mb-3">
+                                                <img src="/media/help/image77.png" alt="Carte temps sensible prévue" class="guide-image img-fluid">
+                                                <div class="image-caption">Carte temps sensible prévue</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="text-center mb-3">
+                                                <img src="/media/help/image79.png" alt="Carte modèle numérique" class="guide-image img-fluid">
+                                                <div class="image-caption">Carte issue de modèle numérique</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="alert alert-secondary">
+                                        <i class="fas fa-lightbulb me-2"></i>
+                                        <strong>Remarque :</strong> Toutes les cartes sont basées sur des templates préconfigurés, ce qui permet d'assurer une cohérence visuelle et structurelle.
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Affichage public -->
+                        <section id="affichage-public" class="mb-5">
+                            <h2 class="section-title">3. Affichage public</h2>
+                            <p>Le système Xibo est une plateforme de gestion d'affichage dynamique (digital signage) utilisée pour diffuser de l'information en temps réel sur des écrans publics ou institutionnels.</p>
+                            
+                            <!-- 3.1 Tableau de bord -->
+                            <div id="tableau-bord" class="collapse-section">
+                                <div class="collapse-header" data-bs-toggle="collapse" data-bs-target="#collapse-3-1">
+                                    <span>3.1 Accès au tableau de bord</span>
+                                    <i class="fas fa-chevron-down toggle-icon"></i>
+                                </div>
+                                <div class="collapse-content collapse show" id="collapse-3-1">
+                                    <div class="text-center mb-3">
+                                        <img src="/media/help/image81.png" alt="Tableau de bord Xibo" class="guide-image img-fluid">
+                                        <div class="image-caption">Tableau de bord principal</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 3.2 Médiathèque -->
+                            <div id="mediatheque" class="collapse-section">
+                                <div class="collapse-header" data-bs-toggle="collapse" data-bs-target="#collapse-3-2">
+                                    <span>3.2 Gestion des contenus – Médiathèque</span>
+                                    <i class="fas fa-chevron-down toggle-icon"></i>
+                                </div>
+                                <div class="collapse-content collapse show" id="collapse-3-2">
+                                    <div class="text-center mb-3">
+                                        <img src="/media/help/image82.png" alt="Médiathèque Xibo" class="guide-image img-fluid">
+                                        <div class="image-caption">Interface de la médiathèque</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 3.3 Mise en page -->
+                            <div id="mise-en-page" class="collapse-section">
+                                <div class="collapse-header" data-bs-toggle="collapse" data-bs-target="#collapse-3-3">
+                                    <span>3.3 Gestion des contenus – Mise en page</span>
+                                    <i class="fas fa-chevron-down toggle-icon"></i>
+                                </div>
+                                <div class="collapse-content collapse show" id="collapse-3-3">
+                                    <div class="text-center mb-3">
+                                        <img src="/media/help/image83.png" alt="Mise en page Xibo" class="guide-image img-fluid">
+                                        <div class="image-caption">Création d'une mise en page</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 3.4 Planning -->
+                            <div id="planning" class="collapse-section">
+                                <div class="collapse-header" data-bs-toggle="collapse" data-bs-target="#collapse-3-4">
+                                    <span>3.4 Planifier la diffusion (Planning)</span>
+                                    <i class="fas fa-chevron-down toggle-icon"></i>
+                                </div>
+                                <div class="collapse-content collapse show" id="collapse-3-4">
+                                    <div class="text-center mb-3">
+                                        <img src="/media/help/image84.png" alt="Planning Xibo" class="guide-image img-fluid">
+                                        <div class="image-caption">Interface de planning</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 3.5 Players -->
+                            <div id="players" class="collapse-section">
+                                <div class="collapse-header" data-bs-toggle="collapse" data-bs-target="#collapse-3-5">
+                                    <span>3.5 Suivi des écrans (Players)</span>
+                                    <i class="fas fa-chevron-down toggle-icon"></i>
+                                </div>
+                                <div class="collapse-content collapse show" id="collapse-3-5">
+                                    <div class="text-center mb-3">
+                                        <img src="/media/help/image85.png" alt="Players Xibo" class="guide-image img-fluid">
+                                        <div class="image-caption">Gestion des players</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 3.6 Fonctions utiles -->
+                            <div id="fonctions-utiles" class="collapse-section">
+                                <div class="collapse-header" data-bs-toggle="collapse" data-bs-target="#collapse-3-6">
+                                    <span>3.6 Autres fonctionnalités utiles</span>
+                                    <i class="fas fa-chevron-down toggle-icon"></i>
+                                </div>
+                                <div class="collapse-content collapse show" id="collapse-3-6">
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <div class="card h-100">
+                                                <div class="card-body text-center">
+                                                    <i class="fas fa-globe fa-2x text-primary mb-3"></i>
+                                                    <h6>Pages web</h6>
+                                                    <p class="small">Intégration de pages web en direct</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="card h-100">
+                                                <div class="card-body text-center">
+                                                    <i class="fas fa-text-width fa-2x text-primary mb-3"></i>
+                                                    <h6>Texte défilant</h6>
+                                                    <p class="small">Messages statiques ou défilants</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="card h-100">
+                                                <div class="card-body text-center">
+                                                    <i class="fas fa-clock fa-2x text-primary mb-3"></i>
+                                                    <h6>Horloge/Date</h6>
+                                                    <p class="small">Affichage du temps en direct</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Footer -->
+                        <footer class="mt-5 pt-4 border-top">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6>Guide d'Utilisation du Système de Production Météorologique</h6>
+                                    <p class="small text-muted">Documentation interactive - Version 1.0</p>
+                                </div>
+                                <div class="col-md-6 text-md-end">
+                                    <p class="small text-muted">
+                                        <i class="fas fa-calendar-alt me-1"></i>
+                                        Dernière mise à jour : {% now "d/m/Y" %}
+                                    </p>
+                                    <div class="btn-group btn-group-sm">
+                                        <button class="btn btn-outline-secondary" onclick="scrollToTop()">
+                                            <i class="fas fa-arrow-up me-1"></i> Haut de page
+                                        </button>
+                                        <button class="btn btn-outline-secondary" onclick="expandAll()">
+                                            <i class="fas fa-expand me-1"></i> Tout développer
+                                        </button>
+                                        <button class="btn btn-outline-secondary" onclick="collapseAll()">
+                                            <i class="fas fa-compress me-1"></i> Tout réduire
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </footer>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Back to Top Button -->
+    <button id="backToTop" class="btn btn-primary rounded-circle position-fixed bottom-0 end-0 m-3 d-none" 
+            style="width: 50px; height: 50px; z-index: 100;" onclick="scrollToTop()">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Highlight.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+    
+    <!-- jQuery (optional, for search functionality) -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    
+    <script>
+        // Initialiser Highlight.js
+        document.addEventListener('DOMContentLoaded', function() {
+            hljs.highlightAll();
+            
+            // Activer les tooltips Bootstrap
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+            
+            // Gestionnaire pour les collapse sections
+            document.querySelectorAll('.collapse-header').forEach(header => {
+                header.addEventListener('click', function() {
+                    this.classList.toggle('collapsed');
+                });
+            });
+            
+            // Scrollspy pour la table des matières
+            initScrollSpy();
+            
+            // Back to top button
+            initBackToTop();
+            
+            // Recherche
+            initSearch();
+            
+            // Gestion du mode sombre
+            initDarkMode();
+        });
+        
+        // Scrollspy
+        function initScrollSpy() {
+            const sections = document.querySelectorAll('section[id]');
+            const navLinks = document.querySelectorAll('.toc-link');
+            
+            window.addEventListener('scroll', function() {
+                let current = '';
+                
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop - 100;
+                    const sectionHeight = section.clientHeight;
+                    if (scrollY >= sectionTop && scrollY < sectionTop + sectionHeight) {
+                        current = section.getAttribute('id');
+                    }
+                });
+                
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href').substring(1) === current) {
+                        link.classList.add('active');
+                    }
+                });
+            });
+        }
+        
+        // Back to top button
+        function initBackToTop() {
+            const backToTopButton = document.getElementById('backToTop');
+            
+            window.addEventListener('scroll', function() {
+                if (window.scrollY > 300) {
+                    backToTopButton.classList.remove('d-none');
+                } else {
+                    backToTopButton.classList.add('d-none');
+                }
+            });
+        }
+        
+        function scrollToTop() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+        
+        // Recherche dans le contenu
+        function initSearch() {
+            const searchInput = document.getElementById('searchInput');
+            const clearSearch = document.getElementById('clearSearch');
+            const searchResults = document.getElementById('searchResults');
+            
+            if (!searchInput) return;
+            
+            // Index de recherche
+            let searchIndex = [];
+            
+            // Construire l'index
+            function buildSearchIndex() {
+                const sections = document.querySelectorAll('section, .collapse-content');
+                
+                sections.forEach(section => {
+                    const title = section.querySelector('h1, h2, h3, h4, h5, h6')?.textContent || '';
+                    const content = section.textContent;
+                    const id = section.id || section.closest('[id]')?.id || '';
+                    
+                    searchIndex.push({
+                        id: id,
+                        title: title.trim(),
+                        content: content.substring(0, 500).trim(),
+                        element: section
+                    });
+                });
+            }
+            
+            // Rechercher
+            function performSearch(query) {
+                if (!query || query.length < 2) {
+                    searchResults.classList.add('d-none');
+                    return;
+                }
+                
+                const results = searchIndex.filter(item => {
+                    const searchText = (item.title + ' ' + item.content).toLowerCase();
+                    return searchText.includes(query.toLowerCase());
+                });
+                
+                displaySearchResults(results, query);
+            }
+            
+            // Afficher les résultats
+            function displaySearchResults(results, query) {
+                if (results.length === 0) {
+                    searchResults.innerHTML = `
+                        <div class="p-3 text-center text-muted">
+                            <i class="fas fa-search me-2"></i>
+                            Aucun résultat trouvé pour "${query}"
+                        </div>
+                    `;
+                } else {
+                    let html = '<div class="list-group list-group-flush">';
+                    
+                    results.forEach(result => {
+                        const title = highlightText(result.title, query);
+                        const excerpt = highlightText(result.content.substring(0, 100) + '...', query);
+                        
+                        html += `
+                            <a href="#${result.id}" class="list-group-item list-group-item-action" 
+                               onclick="scrollToSection('${result.id}', event)">
+                                <div class="fw-bold">${title}</div>
+                                <div class="small text-muted">${excerpt}</div>
+                            </a>
+                        `;
+                    });
+                    
+                    html += '</div>';
+                    searchResults.innerHTML = html;
+                }
+                
+                searchResults.classList.remove('d-none');
+            }
+            
+            // Mettre en surbrillance le texte
+            function highlightText(text, query) {
+                if (!query) return text;
+                
+                const regex = new RegExp(`(${escapeRegex(query)})`, 'gi');
+                return text.replace(regex, '<mark class="search-highlight">$1</mark>');
+            }
+            
+            // Échapper les caractères spéciaux pour regex
+            function escapeRegex(string) {
+                return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            }
+            
+            // Faire défiler vers une section
+            window.scrollToSection = function(id, event) {
+                if (event) event.preventDefault();
+                
+                const element = document.getElementById(id);
+                if (element) {
+                    // Ouvrir la section collapse si nécessaire
+                    const collapseSection = element.closest('.collapse-section');
+                    if (collapseSection) {
+                        const collapseHeader = collapseSection.querySelector('.collapse-header');
+                        const collapseContent = collapseSection.querySelector('.collapse-content');
+                        
+                        if (collapseContent && !collapseContent.classList.contains('show')) {
+                            new bootstrap.Collapse(collapseContent, { toggle: true });
+                        }
+                    }
+                    
+                    // Faire défiler vers l'élément
+                    element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    
+                    // Mettre en surbrillance
+                    element.style.backgroundColor = '#fff3cd';
+                    setTimeout(() => {
+                        element.style.backgroundColor = '';
+                    }, 2000);
+                }
+                
+                searchResults.classList.add('d-none');
+                searchInput.value = '';
+            };
+            
+            // Événements
+            searchInput.addEventListener('input', function() {
+                performSearch(this.value);
+            });
+            
+            clearSearch.addEventListener('click', function() {
+                searchInput.value = '';
+                searchResults.classList.add('d-none');
+            });
+            
+            // Cacher les résultats en cliquant ailleurs
+            document.addEventListener('click', function(event) {
+                if (!searchResults.contains(event.target) && event.target !== searchInput) {
+                    searchResults.classList.add('d-none');
+                }
+            });
+            
+            // Construire l'index après le chargement
+            setTimeout(buildSearchIndex, 1000);
+        }
+        
+        // Gestion du mode sombre
+        function initDarkMode() {
+            const themeToggle = document.querySelector('[onclick="toggleDarkMode()"]');
+            const currentTheme = localStorage.getItem('theme') || 'light';
+            
+            if (currentTheme === 'dark') {
+                document.documentElement.setAttribute('data-bs-theme', 'dark');
+                if (themeToggle) {
+                    themeToggle.innerHTML = '<i class="fas fa-sun me-2"></i> Mode clair';
+                }
+            }
+        }
+        
+        function toggleDarkMode() {
+            const currentTheme = document.documentElement.getAttribute('data-bs-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            
+            document.documentElement.setAttribute('data-bs-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            
+            const themeToggle = document.querySelector('[onclick="toggleDarkMode()"]');
+            if (themeToggle) {
+                themeToggle.innerHTML = newTheme === 'dark' 
+                    ? '<i class="fas fa-sun me-2"></i> Mode clair'
+                    : '<i class="fas fa-moon me-2"></i> Mode sombre';
+            }
+        }
+        
+        // Gestion de la taille de police
+        function increaseFontSize() {
+            changeFontSize(1);
+        }
+        
+        function decreaseFontSize() {
+            changeFontSize(-1);
+        }
+        
+        function changeFontSize(delta) {
+            const currentSize = parseFloat(getComputedStyle(document.body).fontSize);
+            const newSize = currentSize + delta;
+            
+            if (newSize >= 12 && newSize <= 24) {
+                document.body.style.fontSize = newSize + 'px';
+                localStorage.setItem('fontSize', newSize);
+            }
+        }
+        
+        // Restaurer la taille de police sauvegardée
+        const savedFontSize = localStorage.getItem('fontSize');
+        if (savedFontSize) {
+            document.body.style.fontSize = savedFontSize + 'px';
+        }
+        
+        // Gestion des sections collapse
+        function expandAll() {
+            document.querySelectorAll('.collapse-content').forEach(collapse => {
+                new bootstrap.Collapse(collapse, { show: true });
+            });
+            document.querySelectorAll('.collapse-header').forEach(header => {
+                header.classList.remove('collapsed');
+            });
+        }
+        
+        function collapseAll() {
+            document.querySelectorAll('.collapse-content').forEach(collapse => {
+                if (collapse.classList.contains('show')) {
+                    new bootstrap.Collapse(collapse, { hide: true });
+                }
+            });
+            document.querySelectorAll('.collapse-header').forEach(header => {
+                header.classList.add('collapsed');
+            });
+        }
+        
+        // Télécharger PDF (simulation)
+        // document.querySelector('[href="#"]').addEventListener('click', function(e) {
+        //     e.preventDefault();
+        //     alert('Fonctionnalité de téléchargement PDF à implémenter');
+        // });
+    </script>
+</body>
+</html>

@@ -1,0 +1,308 @@
+{% extends "base.html" %}
+{% block content %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+  tooltipTriggerList.map(function (tooltipTriggerEl) {
+    return new bootstrap.Tooltip(tooltipTriggerEl)
+  })
+});
+</script>
+<script>
+  setTimeout(() => location.reload(), 250000);
+</script>
+
+<div class="container py-4">
+
+  <!-- HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>🖧 Cluster Pacemaker</h2>
+    <span class="badge bg-secondary">
+      Dernière mise à jour : {{ last_update }}
+    </span>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="card mb-4 shadow-sm">
+    <div class="card-header fw-bold">
+      Résumé
+    </div>
+    <div class="card-body row text-center">
+
+      <div class="col">
+        <div class="fw-bold">
+          Stack
+          <span data-bs-toggle="tooltip"
+                title="Pile logicielle de communication du cluster (ex: Corosync)">
+            ⓘ
+          </span>
+        </div>
+        {{ summary.stack }}
+      </div>
+
+      <div class="col">
+        <div class="fw-bold">
+          DC
+          <span data-bs-toggle="tooltip"
+                title="Designated Controller : nœud maître qui orchestre les décisions du cluster">
+            ⓘ
+          </span>
+        </div>
+        {{ summary.dc }}
+      </div>
+
+      <div class="col">
+        <div class="fw-bold">
+          Quorum
+          <span data-bs-toggle="tooltip"
+                title="Majorité du cluster atteinte. Sans quorum, les ressources peuvent être arrêtées">
+            ⓘ
+          </span>
+        </div>
+        {% if summary.with_quorum %}
+          <span class="badge bg-success">OK</span>
+        {% else %}
+          <span class="badge bg-danger">NO</span>
+        {% endif %}
+      </div>
+
+      <div class="col">
+        <div class="fw-bold">
+          Maintenance
+          <span data-bs-toggle="tooltip"
+                title="Mode maintenance actif : aucune action automatique du cluster">
+            ⓘ
+          </span>
+        </div>
+        {% if summary.maintenance %}
+          <span class="badge bg-warning">ON</span>
+        {% else %}
+          <span class="badge bg-success">OFF</span>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+
+  <!-- NODES -->
+  <div class="card mb-4 shadow-sm">
+    <div class="card-header fw-bold">
+      Nœuds
+    </div>
+
+    <table class="table table-sm table-striped mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Nom</th>
+          <th>
+            État
+            <span data-bs-toggle="tooltip"
+                  title="Online = nœud actif et joignable par le cluster">
+              ⓘ
+            </span>
+          </th>
+          <th>
+            DC
+            <span data-bs-toggle="tooltip"
+                  title="Indique le nœud actuellement élu comme Designated Controller">
+              ⓘ
+            </span>
+          </th>
+          <th>
+            Santé
+            <span data-bs-toggle="tooltip"
+                  title="État général du nœud selon Pacemaker">
+              ⓘ
+            </span>
+          </th>
+          <th>
+            Ressources
+            <span data-bs-toggle="tooltip"
+                  title="Nombre de ressources actives sur ce nœud">
+              ⓘ
+            </span>
+          </th>
+        </tr>
+      </thead>
+
+      <tbody>
+      {% for n in nodes %}
+        <tr>
+          <td>{{ n.name }}</td>
+
+          <td>
+            {% if n.online %}
+              <span class="badge bg-success">Online</span>
+            {% else %}
+              <span class="badge bg-danger">Offline</span>
+            {% endif %}
+          </td>
+
+          <td>
+            {% if n.is_dc %}
+              ⭐
+            {% else %}
+              –
+            {% endif %}
+          </td>
+
+          <td>
+            <span class="badge bg-success">{{ n.health }}</span>
+          </td>
+
+          <td>{{ n.resources }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- RESOURCES -->
+  <div class="card mb-4 shadow-sm">
+    <div class="card-header fw-bold">
+      Ressources
+    </div>
+
+    <table class="table table-sm table-hover mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>ID</th>
+          <th>
+            Agent
+            <span data-bs-toggle="tooltip"
+                  title="Type de ressource gérée par Pacemaker">
+              ⓘ
+            </span>
+          </th>
+          <th>
+            État
+            <span data-bs-toggle="tooltip"
+                  title="Started = ressource active et fonctionnelle">
+              ⓘ
+            </span>
+          </th>
+          <th>Nœud</th>
+        </tr>
+      </thead>
+
+      <tbody>
+      {% for r in resources %}
+        <tr>
+          <td>{{ r.id }}</td>
+          <td class="text-muted">{{ r.agent }}</td>
+          <td>
+            {% if r.role == "Started" %}
+              <span class="badge bg-success">Started</span>
+            {% else %}
+              <span class="badge bg-warning">{{ r.role }}</span>
+            {% endif %}
+          </td>
+          <td>{{ r.node }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- CLONES -->
+  <div class="card shadow-sm">
+    <div class="card-header fw-bold">
+      Ressources clonées
+      <span data-bs-toggle="tooltip"
+            title="Ressources multi-états (ex: DRBD Master/Slave)">
+        ⓘ
+      </span>
+    </div>
+
+    <div class="card-body">
+      {% for c in clones %}
+        <h6 class="fw-bold">{{ c.id }}</h6>
+
+        <ul class="list-group mb-3">
+          {% for ch in c.children %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              {{ ch.id }}
+
+              <span>
+                {% if ch.role == "Promoted" %}
+                  <span class="badge bg-primary"
+                        data-bs-toggle="tooltip"
+                        title="Rôle maître (écriture autorisée)">
+                    Master
+                  </span>
+                {% else %}
+                  <span class="badge bg-secondary"
+                        data-bs-toggle="tooltip"
+                        title="Rôle esclave (lecture seule)">
+                    Slave
+                  </span>
+                {% endif %}
+                <span class="badge bg-info">{{ ch.node }}</span>
+              </span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- ACTIONS EN COURS -->
+  <!-- <div class="card mb-4 shadow-sm">
+    <div class="card-header fw-bold">
+      Actions en cours / Historique
+    </div>
+    <table class="table table-sm table-hover mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>ID</th>
+          <th>Tâche</th>
+          <th>Cible</th>
+          <th>Nœud</th>
+          <th>Status</th>
+          <th>Exitcode</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in actions %}
+          <tr>
+            <td>{{ a.id }}</td>
+            <td>{{ a.task }}</td>
+            <td>{{ a.target }}</td>
+            <td>{{ a.node }}</td>
+            <td>
+              {% if a.status == "OK" %}
+                <span class="badge bg-success">{{ a.status }}</span>
+              {% else %}
+                <span class="badge bg-danger">{{ a.status }}</span>
+              {% endif %}
+            </td>
+            <td>{{ a.exitcode }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div> -->
+
+</div>
+<script>
+	// Récupérer la chaîne de la date de la mise à jour
+const lastUpdateStr = document.getElementById('last-update').textContent.split('Dernière mise à jour : ')[1];
+
+// Convertir cette chaîne en un objet Date
+const lastUpdateDate = new Date(lastUpdateStr);
+
+// Récupérer la date actuelle
+const now = new Date();
+
+// Calculer la différence en minutes
+const diffInMinutes = (now - lastUpdateDate) / 1000 / 60;
+
+// Vérifier si la différence est supérieure à 15 minutes
+if (diffInMinutes > 15) {
+    // Appliquer un style pour alerter l'utilisateur (par exemple, avec une couleur d'arrière-plan différente)
+    document.getElementById('last-update').classList.add('bg-danger'); // 'bg-danger' pour un fond rouge (Bootstrap)
+    document.getElementById('last-update').classList.remove('bg-secondary'); // Retirer l'ancienne classe
+}
+</script>
+{% endblock %}
+

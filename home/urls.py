@@ -6,9 +6,9 @@ urlpatterns = [
     path('home', views.home, name='home'),
     path('maintenance', views.maintenance, name='maintenance'),
     path('help_installation', views.help_install, name='help_install'),
+    path('user_guide', views.GuideMeteoView.as_view(), name='user_guide'),
 ]
 
-urlpatterns = [
-    path("cluster/", views.cluster_status_page, name="cluster_status"),
-    path("cluster/api/", views.cluster_status_api, name="cluster_status_api"),
+urlpatterns += [
+    path("crm/status/", views.crm_status_view, name="crm_status"),
 ]
